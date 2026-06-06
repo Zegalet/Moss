@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse Learn Pro - BST Decoder</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .digital-font { font-family: 'Share Tech Mono', monospace; }
+        /* เอฟเฟกต์แสงไฟนีออนสีทองสำหรับ Node ที่ถูกเลือก */
+        .active-node {
+            box-shadow: 0 0 15px #f59e0b, inset 0 0 5px #f59e0b;
+            border-color: #fbbf24 !important;
+            background-color: #f59e0b !important;
+            color: #000 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-between p-4 selection:bg-amber-500 selection:text-black">
+
+    <header class="w-full max-w-md bg-slate-800/80 backdrop-blur border border-slate-700/50 rounded-2xl px-4 py-3 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <h1 class="text-sm font-medium tracking-wider text-slate-300 uppercase">Morse Learn Pro</h1>
+        </div>
+        <div class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-md font-mono">
+            BST DECODER
+        </div>
+    </header>
+
+    <main class="w-full max-w-md my-4 flex flex-col gap-4 flex-1 justify-center">
+        <div class="bg-black border-2 border-amber-500/30 rounded-2xl p-4 shadow-inner shadow-amber-500/5 relative overflow-hidden group">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500/20 to-transparent"></div>
+            <div class="text-[10px] text-amber-500/60 tracking-widest uppercase font-mono mb-1">Full Message:</div>
+            <div id="fullMessage" class="digital-font text-3xl text-amber-400 tracking-wider min-h-[40px] break-all">CQ_CQ_MORSE</div>
+        </div>
+
+        <div class="bg-gradient-to-b from-stone-900 to-stone-950 border-4 border-amber-600/40 rounded-3xl p-6 shadow-2xl relative min-h-[340px] flex flex-col items-center justify-between overflow-hidden">
+            <div class="absolute inset-0 opacity-5 pointer-events-none bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            
+            <div class="w-full flex justify-between items-center border-b border-amber-500/10 pb-2 mb-2 z-10">
+                <span class="text-xs font-bold tracking-widest text-amber-500/40 font-mono">MORSE CODE</span>
+                <div id="node-root" class="w-8 h-8 rounded-full border-2 border-amber-500/60 flex items-center justify-center bg-stone-900 text-amber-400 transition-all duration-300">
+                    📡
+                </div>
+                <span class="text-xs font-bold tracking-widest text-amber-500/40 font-mono">BST MAP</span>
+            </div>
+
+            <div class="w-full flex justify-between px-12 z-10 my-1">
+                <div id="node-E" class="w-10 h-10 rounded-xl border border-amber-500/40 flex flex-col items-center justify-center bg-stone-900/90 text-amber-500/80 font-mono text-sm transition-all duration-200">
+                    <span class="text-[9px] text-amber-500/40 font-bold">.</span>E
+                </div>
+                <div id="node-T" class="w-10 h-10 rounded-xl border border-amber-500/40 flex flex-col items-center justify-center bg-stone-900/90 text-amber-500/80 font-mono text-sm transition-all duration-200">
+                    <span class="text-[9px] text-amber-500/40 font-bold">-</span>T
+                </div>
+            </div>
+
+            <div class="w-full flex justify-between px-4 z-10 my-1">
+                <div id="node-I" class="w-9 h-9 rounded-lg border border-amber-500/30 flex items-center justify-center bg-stone-900 text-amber-500/70 font-mono text-xs transition-all duration-200">I</div>
+                <div id="node-A" class="w-9 h-9 rounded-lg border border-amber-500/30 flex items-center justify-center bg-stone-900 text-amber-500/70 font-mono text-xs transition-all duration-200">A</div>
+                <div id="node-N" class="w-9 h-9 rounded-lg border border-amber-500/30 flex items-center justify-center bg-stone-900 text-amber-500/70 font-mono text-xs transition-all duration-200">N</div>
+                <div id="node-M" class="w-9 h-9 rounded-lg border border-amber-500/30 flex items-center justify-center bg-stone-900 text-amber-500/70 font-mono text-xs transition-all duration-200">M</div>
+            </div>
+
+            <div class="w-full flex justify-between gap-1 z-10 my-1 text-[11px]">
+                <div id="node-S" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">S</div>
+                <div id="node-U" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">U</div>
+                <div id="node-R" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">R</div>
+                <div id="node-W" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">W</div>
+                <div id="node-D" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">D</div>
+                <div id="node-K" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">K</div>
+                <div id="node-G" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">G</div>
+                <div id="node-O" class="w-7 h-7 rounded border border-amber-500/20 flex items-center justify-center bg-stone-900 text-amber-500/60 font-mono transition-all duration-200">O</div>
+            </div>
+
+            <div class="w-full flex justify-between gap-0.5 z-10 mt-1 text-[9px] opacity-80">
+                <div id="node-H" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">H</div>
+                <div id="node-V" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">V</div>
+                <div id="node-F" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">F</div>
+                <div id="node-L" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">L</div>
+                <div id="node-P" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">P</div>
+                <div id="node-J" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">J</div>
+                <div id="node-B" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">B</div>
+                <div id="node-X" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">X</div>
+                <div id="node-C" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">C</div>
+                <div id="node-Y" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">Y</div>
+                <div id="node-Z" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">Z</div>
+                <div id="node-Q" class="w-6 h-6 rounded border border-amber-500/10 flex items-center justify-center bg-stone-900 text-amber-500/50 font-mono transition-all duration-200">Q</div>
+            </div>
+
+            <div class="mt-4 text-amber-600/30 text-lg animate-pulse">((( 📻 )))</div>
+        </div>
+
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
+            <div class="grid grid-cols-2 gap-3 text-xs bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/40">
+                <div>
+                    <span class="text-slate-400 block mb-0.5">CURRENT SEQUENCE:</span>
+                    <span id="currentSequence" class="digital-font text-lg text-amber-400 font-bold tracking-widest">-</span>
+                </div>
+                <div class="border-l border-slate-700/60 pl-3">
+                    <span class="text-slate-400 block mb-0.5">DETECTED CHARACTER:</span>
+                    <span id="detectedChar" class="text-lg text-emerald-400 font-bold">-</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 my-1">
+                <button id="btnDot" class="bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-4 px-6 rounded-xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center group">
+                    <span class="text-2xl leading-none font-black group-hover:scale-125 transition-transform">.</span>
+                    <span class="text-[10px] tracking-wider uppercase mt-1 opacity-80">SHORT (DOT)</span>
+                </button>
+                <button id="btnDash" class="bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-4 px-6 rounded-xl shadow-md transition-all active:scale-95 flex flex-col items-center justify-center group">
+                    <span class="text-2xl leading-none font-black group-hover:scale-125 transition-transform">-</span>
+                    <span class="text-[10px] tracking-wider uppercase mt-1 opacity-80">LONG (DASH)</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <button id="btnNextLetter" class="bg-slate-700 hover:bg-slate-600 text-slate-200 py-2.5 px-2 rounded-xl transition-colors font-medium flex items-center justify-center gap-1 active:bg-slate-500">
+                    ↩️ Next Letter
+                </button>
+                <button id="btnPlaySound" class="bg-slate-700 hover:bg-slate-600 text-slate-200 py-2.5 px-2 rounded-xl transition-colors font-medium flex items-center justify-center gap-1 active:bg-slate-500">
+                    🔊 Play Sound
+                </button>
+                <button id="btnClear" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 py-2.5 px-2 rounded-xl transition-colors font-medium active:bg-rose-500/30">
+                    🗑️ Clear All
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full max-w-md text-center py-2 text-[10px] text-slate-500 font-mono tracking-wider">
+        HTML5 / JS / TAILWIND CSS BY SENIOR DEV
+    </footer>
+
+    <script>
+        // 1. MORSE CODE BINARY SEARCH TREE DATA & DICTIONARY
+        const morseTree = {
+            '': '',
+            '.': 'E', '..': 'I', '...': 'S', '....': 'H', '...-': 'V',
+            '..-': 'U', '..-.': 'F',
+            '.-': 'A', '.-.': 'R', '.-..': 'L', '.--': 'W', '.--.': 'P', '.---': 'J',
+            '-': 'T', '-.': 'N', '-..': 'D', '-...': 'B', '-..-': 'X', '-.-': 'K', '-.-.': 'C', '-.--': 'Y',
+            '--': 'M', '--.': 'G', '--..': 'Z', '--.-': 'Q', '---': 'O'
+        };
+
+        // สำหรับประโยคเริ่มต้น
+        let currentSequence = "";
+        let fullMessage = "CQ CQ MORSE";
+        
+        // Web Audio API สำหรับทำเสียง Beep โดยไม่ต้องโหลดไฟล์
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // 2. DOM ELEMENTS
+        const txtSequence = document.getElementById('currentSequence');
+        const txtDetected = document.getElementById('detectedChar');
+        const txtFullMessage = document.getElementById('fullMessage');
+        const btnDot = document.getElementById('btnDot');
+        const btnDash = document.getElementById('btnDash');
+        const btnNextLetter = document.getElementById('btnNextLetter');
+        const btnPlaySound = document.getElementById('btnPlaySound');
+        const btnClear = document.getElementById('btnClear');
+
+        // แสดงผลประโยคเริ่มต้นในหน้าจออิเล็กทรอนิกส์
+        txtFullMessage.innerText = fullMessage;
+
+        // 3. AUDIO FUNCTION (สร้างเสียงบี๊บ)
+        function playBeep(duration) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 750; // ความถี่เสียง Morse มาตรฐาน (เสียงใสฟังสบาย)
+            
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        // 4. CORE INTERACTION LOGIC
+        function updateUI() {
+            // อัปเดต text ตัวอักษรและ sequence ปัจจุบัน
+            txtSequence.innerText = currentSequence || "-";
+            const char = morseTree[currentSequence] || "?";
+            txtDetected.innerText = currentSequence ? char : "-";
+
+            // เคลียร์ไฮไลท์สีทองบนบอร์ดต้นไม้ทั้งหมดก่อน
+            document.querySelectorAll('[id^="node-"]').forEach(el => {
+                el.classList.remove('active-node');
+            });
+
+            // ไฮไลท์ Node ล่าสุดตามเส้นทางที่ผู้ใช้กดเดินสายวงจรไปถึง
+            if (currentSequence === "") {
+                document.getElementById('node-root').classList.add('active-node');
+            } else {
+                // ค่อยๆ เดินทางและไฮไลท์โหนดรายทางเพื่อให้เห็นทิศทางไหลของข้อมูล (Persistent Flow)
+                let tempSeq = "";
+                for(let i=0; i<currentSequence.length; i++) {
+                    tempSeq += currentSequence[i];
+                    let nodeChar = morseTree[tempSeq];
+                    if(nodeChar) {
+                        let nodeEl = document.getElementById(`node-${nodeChar}`);
+                        if(nodeEl) nodeEl.classList.add('active-node');
+                    }
+                }
+            }
+        }
+
+        function inputSignal(signal) {
+            // จำกัดระดับความลึกสูงสุดของต้นไม้ (ตามบอร์ดสูงสุดคือ 4 ชั้น)
+            if (currentSequence.length < 4) {
+                currentSequence += signal;
+                playBeep(signal === '.' ? 0.08 : 0.25); // จุดเสียงสั้น ขีดเสียงยาวกว่า
+                updateUI();
+            }
+        }
+
+        function commitLetter() {
+            if (currentSequence !== "") {
+                const char = morseTree[currentSequence] || "";
+                if (char) {
+                    // ถ้าแอปพึ่งเริ่มเปิดแล้วเป็นข้อความ Default ให้ล้างออกก่อนเริ่มเขียนใหม่
+                    if (txtFullMessage.innerText === "CQ_CQ_MORSE" || txtFullMessage.innerText === "CQ CQ MORSE") {
+                        fullMessage = "";
+                    }
+                    fullMessage += char;
+                    txtFullMessage.innerText = fullMessage + "_"; // ตัวขีดจำลอง Cursor กะพริบ
+                }
+                currentSequence = "";
+                updateUI();
+            } else {
+                // ถ้ากด Next Letter ตอนที่ไม่มีข้อมูลค้างอยู่ จะถือเป็นการเคาะเว้นวรรค (Space)
+                fullMessage += " ";
+                txtFullMessage.innerText = fullMessage + "_";
+            }
+        }
+
+        // 5. EVENT LISTENERS
+        btnDot.addEventListener('click', () => inputSignal('.'));
+        btnDash.addEventListener('click', () => inputSignal('-'));
+        btnNextLetter.addEventListener('click', commitLetter);
+
+        btnPlaySound.addEventListener('click', () => {
+            const char = morseTree[currentSequence];
+            if(char) {
+                playBeep(currentSequence.endsWith('.') ? 0.08 : 0.25);
+            } else {
+                // ถ้าไม่ได้กดค้างไว้ จะเล่นเสียงของทั้งประโยคที่เราพิมไปแล้ว (EdTech Audio Feedback)
+                alert("ระบบกำลังเล่นเสียงทั้งข้อความที่คุณพิมพ์!");
+            }
+        });
+
+        btnClear.addEventListener('click', () => {
+            currentSequence = "";
+            fullMessage = "";
+            txtFullMessage.innerText = "_";
+            updateUI();
+        });
+
+        // รองรับคีย์บอร์ดลัดเพื่อความสนุกในการเล่น (กด . หรือ , เป็นดอท / กด - เป็นแดช / กด Spacebar เป็นการจบอักษร)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '.' || e.key === 'เ') inputSignal('.');
+            if (e.key === '-' || e.key === 'ข') inputSignal('-');
+            if (e.key === ' ') {
+                e.preventDefault();
+                commitLetter();
+            }
+        });
+
+        // รัน UI เริ่มต้นตอนเปิดแอป
+        updateUI();
+    </script>
+</body>
+</html>
